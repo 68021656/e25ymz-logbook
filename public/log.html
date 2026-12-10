@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E25YMZ LogBook</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="station">E25YMZ</span> LogBook</div>
+    <div class="clock">UTC <span id="utc">--:--:--</span></div>
+    <nav id="nav" hidden>
+      <button data-tab="entry" class="active">บันทึก QSO</button>
+      <button data-tab="log">Log ทั้งหมด</button>
+      <button data-tab="io">Import / Export</button>
+      <a class="btn" href="/" target="_blank">หน้าค้นหาสาธารณะ</a>
+      <button id="logoutBtn">ออกจากระบบ</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===== Login ===== -->
+    <section id="login" class="card login" hidden>
+      <h2>เข้าสู่ระบบ</h2>
+      <form id="loginForm" class="grid" style="grid-template-columns:1fr">
+        <label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">เข้าสู่ระบบ</button>
+        <p id="loginErr" class="muted"></p>
+      </form>
+    </section>
+
+    <!-- ===== Entry ===== -->
+    <section id="tab-entry" class="tab" hidden>
+      <div id="stats" class="stats"></div>
+
+      <div class="card contest">
+        <label class="inline"><input type="checkbox" id="contestOn"> Contest / Portable mode</label>
+        <div id="contestPanel" class="contest-panel" hidden>
+          <label>ชื่อ Contest / Activation<input id="c-id" placeholder="เช่น CQ-DX-PORTABLE-2026"></label>
+          <div>
+            <div class="timer" id="timer">00:00:00</div>
+            <div class="rate" id="rate">0 QSO · 0 / ชม.</div>
+          </div>
+          <div class="actions">
+            <button type="button" id="timerStart">▶ เริ่ม session</button>
+            <button type="button" id="timerStop">■ หยุด</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="qsoForm" class="card" autocomplete="off">
+        <div class="grid">
+          <label class="span2">Callsign<input id="f-call" required autocapitalize="characters" spellcheck="false"></label>
+          <label class="contest-only" hidden>STX (ส่ง)<input id="f-stx" class="mono" inputmode="numeric"></label>
+          <label class="contest-only" hidden>SRX (รับ)<input id="f-srx" class="mono"></label>
+          <label>RST ส่ง<input id="f-rst_sent" class="mono"></label>
+          <label>RST รับ<input id="f-rst_rcvd" class="mono"></label>
+          <label>Freq (MHz)<input id="f-freq" class="mono" inputmode="decimal" placeholder="7.100"></label>
+          <label>Band<select id="f-band"></select></label>
+          <label>Mode<input id="f-mode" list="modes" class="mono"></label>
+          <label>วันที่ (UTC)<input id="f-date" type="date" disabled></label>
+          <label>เวลา (UTC)<input id="f-time" type="time" disabled></label>
+          <label class="inline" style="align-self:end"><input type="checkbox" id="realtime" checked> เวลาปัจจุบัน</label>
+          <label>ชื่อ<input id="f-name"></label>
+          <label>QTH<input id="f-qth"></label>
+          <label>Grid<input id="f-gridsquare" class="mono" maxlength="8"></label>
+          <label class="span-all">หมายเหตุ<input id="f-comment"></label>
+        </div>
+        <div id="history" class="history"></div>
+        <div class="actions" style="margin-top:12px">
+          <button class="primary" type="submit" id="saveBtn">บันทึก <span class="kbd">Enter</span></button>
+          <button type="button" id="clearBtn">ล้าง <span class="kbd">Esc</span></button>
+        </div>
+      </form>
+
+      <h3>QSO ล่าสุด</h3>
+      <div class="table-wrap"><table id="recent"></table></div>
+    </section>
+
+    <!-- ===== Full log ===== -->
+    <section id="tab-log" class="tab" hidden>
+      <form id="fltForm" class="card grid">
+        <label class="span2">ค้นหา (call / ชื่อ / QTH / หมายเหตุ)<input name="q"></label>
+        <label>Band<select name="band" id="flt-band"></select></label>
+        <label>Mode<input name="mode" list="modes"></label>
+        <label>Contest<input name="contest"></label>
+        <label>จากวันที่<input name="from" type="date"></label>
+        <label>ถึงวันที่<input name="to" type="date"></label>
+        <div class="actions" style="align-self:end"><button class="primary" type="submit">กรอง</button><button type="reset">ล้าง</button></div>
+      </form>
+      <div class="table-wrap" style="margin-top:14px"><table id="logTable"></table></div>
+      <div class="pager"><button id="prevPage">‹ ก่อนหน้า</button><span id="pageInfo" class="muted"></span><button id="nextPage">ถัดไป ›</button></div>
+    </section>
+
+    <!-- ===== Import / Export ===== -->
+    <section id="tab-io" class="tab" hidden>
+      <div class="card">
+        <h2>Import ADIF</h2>
+        <p class="muted">รองรับไฟล์ .adi / .adif จาก LoTW, QRZ, N1MM, Log4OM, WSJT-X · QSO ที่ซ้ำ (call + วันที่ + เวลา + band + mode เดียวกัน) จะถูกข้าม</p>
+        <form id="importForm" class="actions">
+          <input type="file" id="adifFile" accept=".adi,.adif,.txt" style="max-width:340px" required>
+          <button class="primary" type="submit" id="importBtn">นำเข้า</button>
+        </form>
+        <div id="importResult" class="history"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h2>Export</h2>
+        <form id="exportForm" class="grid">
+          <label>จากวันที่<input name="from" type="date"></label>
+          <label>ถึงวันที่<input name="to" type="date"></label>
+          <label>Band<select name="band" id="ex-band"></select></label>
+          <label>Contest<input name="contest"></label>
+          <div class="actions span-all">
+            <button type="button" class="primary" data-format="adif">ดาวน์โหลด ADIF</button>
+            <button type="button" data-format="csv">ดาวน์โหลด CSV</button>
+            <span id="exportMsg" class="muted"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Edit dialog ===== -->
+  <dialog id="editDlg">
+    <form id="editForm" method="dialog">
+      <h2>แก้ไข QSO</h2>
+      <div class="grid">
+        <label class="span2">Callsign<input name="call" class="mono" required></label>
+        <label>วันที่ (UTC)<input name="qso_date" type="date" required></label>
+        <label>เวลา (UTC)<input name="time_on" type="time" required></label>
+        <label>Freq (MHz)<input name="freq" class="mono"></label>
+        <label>Band<select name="band" id="e-band"></select></label>
+        <label>Mode<input name="mode" list="modes" class="mono" required></label>
+        <label>RST ส่ง<input name="rst_sent" class="mono"></label>
+        <label>RST รับ<input name="rst_rcvd" class="mono"></label>
+        <label>ชื่อ<input name="name"></label>
+        <label>QTH<input name="qth"></label>
+        <label>Grid<input name="gridsquare" class="mono"></label>
+        <label>Contest<input name="contest_id"></label>
+        <label>STX<input name="stx" class="mono"></label>
+        <label>SRX<input name="srx" class="mono"></label>
+        <label class="span-all">หมายเหตุ<input name="comment"></label>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button class="primary" value="save" type="submit">บันทึกการแก้ไข</button>
+        <button value="cancel" type="button" id="editCancel">ยกเลิก</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="modes">
+    <option>SSB</option><option>USB</option><option>LSB</option><option>FM</option><option>AM</option>
+    <option>CW</option><option>FT8</option><option>FT4</option><option>RTTY</option><option>PSK31</option>
+    <option>JS8</option><option>SSTV</option><option>DSTAR</option>
+  </datalist>
+  <div id="toast"></div>
+  <script type="module" src="/js/log.js"></script>
+</body>
+</html>

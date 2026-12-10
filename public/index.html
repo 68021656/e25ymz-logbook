@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E25YMZ — Log Search</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="station">E25YMZ</span> Log Search</div>
+    <div class="clock">UTC <span id="utc">--:--:--</span></div>
+    <nav><a class="btn" href="/log">Operator login</a></nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Were you in the <span class="station">E25YMZ</span> log?</h1>
+      <p class="muted">ค้นหาว่าคุณเคยติดต่อกับสถานีของเราหรือไม่ · Enter your callsign to find your QSOs</p>
+      <p class="muted">ทั้งหมด <b id="total">–</b> QSO ในระบบ</p>
+    </div>
+
+    <form id="searchForm" class="search-box">
+      <input id="call" name="call" placeholder="YOUR CALLSIGN" autocomplete="off" autocapitalize="characters" required>
+      <button class="primary" type="submit">ค้นหา</button>
+    </form>
+
+    <div id="result"></div>
+  </main>
+
+  <footer>SPU Amateur Radio &amp; Digital Communications Club · <span class="station">E25YMZ</span></footer>
+  <script type="module" src="/js/search.js"></script>
+</body>
+</html>

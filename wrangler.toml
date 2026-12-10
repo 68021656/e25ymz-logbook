@@ -1,0 +1,21 @@
+name = "e25ymz-logbook"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+# Static pages (public search + log app) served from ./public; /api/* goes to the Worker
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[vars]
+STATION_CALLSIGN = "E25YMZ"
+MY_GRIDSQUARE = ""   # optional, e.g. the club station's Maidenhead locator — written to ADIF as MY_GRIDSQUARE
+
+[[d1_databases]]
+binding = "DB"
+database_name = "e25ymz-logbook"
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"   # from: npx wrangler d1 create e25ymz-logbook
+
+# Secrets (NOT in this file):
+#   npx wrangler secret put ADMIN_PASSWORD
+#   npx wrangler secret put SESSION_SECRET
