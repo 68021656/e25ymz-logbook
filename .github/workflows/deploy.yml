@@ -52,10 +52,11 @@ jobs:
             ID=$(find_id)
           fi
           if [ -z "$ID" ]; then echo "::error::Could not find or create D1 database $DB_NAME"; exit 1; fi
-          sed -i "s/REPLACE_WITH_YOUR_DATABASE_ID/$ID/" wrangler.toml
+          sed -i -E "s/^database_id = \"[^\"]*\"/database_id = \"$ID\"/" wrangler.toml
           echo "Using D1 database $ID"
 
       - name: Create tables (safe to re-run)
+        continue-on-error: true   # tables already exist; don't block a deploy if the D1 daily quota is used up
         run: npx wrangler d1 execute "$DB_NAME" --remote --file=./schema.sql
 
       - name: Deploy Worker

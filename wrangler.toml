@@ -14,7 +14,7 @@ MY_GRIDSQUARE = ""   # optional, e.g. the club station's Maidenhead locator — 
 [[d1_databases]]
 binding = "DB"
 database_name = "e25ymz-logbook"
-database_id = "REPLACE_WITH_YOUR_DATABASE_ID"   # from: npx wrangler d1 create e25ymz-logbook
+database_id = "a022afa1-6a21-4a1f-8391-db0629943d7b"
 
 # Secrets (NOT in this file):
 #   npx wrangler secret put ADMIN_PASSWORD
