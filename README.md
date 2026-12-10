@@ -36,7 +36,25 @@ e25ymz-logbook/
 └── test/run.mjs         ทดสอบ API กับ SQLite (npm test)
 ```
 
-## วิธี Deploy (ครั้งแรก)
+## Deploy อัตโนมัติด้วย GitHub Actions (แนะนำ)
+
+ทุกครั้งที่ push ขึ้น `main` ไฟล์ `.github/workflows/deploy.yml` จะทำงานตามลำดับนี้
+1. รันทดสอบ ถ้าไม่ผ่านจะไม่ deploy
+2. สร้างฐานข้อมูล D1 ชื่อ `e25ymz-logbook` ถ้ายังไม่มี แล้วสร้างตาราง
+3. Deploy Worker
+4. ตั้งรหัสผ่าน และสร้าง `SESSION_SECRET` ให้เองในครั้งแรก
+
+ตั้งค่าครั้งเดียวที่ GitHub → repo → **Settings → Secrets and variables → Actions → New repository secret**
+
+| Secret | ค่า |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | สร้างที่ Cloudflare → My Profile → API Tokens → Create Token → template **Edit Cloudflare Workers** แล้วเพิ่มสิทธิ์ **Account → D1 → Edit** |
+| `CLOUDFLARE_ACCOUNT_ID` | ดูได้ที่ Cloudflare Dashboard หน้า Workers & Pages (ด้านขวา "Account ID") |
+| `ADMIN_PASSWORD` | รหัสผ่านเข้าหน้า `/log` |
+
+จากนั้นไปที่แท็บ **Actions → Deploy to Cloudflare → Run workflow** (หรือ push อะไรก็ได้) เมื่อเสร็จ เว็บจะอยู่ที่ `https://e25ymz-logbook.<subdomain>.workers.dev`
+
+## วิธี Deploy ด้วยมือ (ครั้งแรก)
 
 ต้องมี Node.js 20 ขึ้นไป และบัญชี Cloudflare (ฟรี)
 
